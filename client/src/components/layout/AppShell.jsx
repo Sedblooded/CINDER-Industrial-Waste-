@@ -2,7 +2,6 @@ import React from 'react';
 import { Outlet } from 'react-router-dom';
 import { Header } from './Header';
 import { TabNav } from './TabNav';
-import { Footer } from './Footer';
 import { ToastContainer } from '../ui/Toast';
 import { AuthModal } from '../modals/AuthModal';
 import { CopilotDrawer } from '../modals/CopilotDrawer';
@@ -17,12 +16,9 @@ export function AppShell() {
       <TabNav />
 
       {/* Main Page Body Canvas (Opaque Workable Foreground z-10) */}
-      <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-6 md:py-8 z-10 relative">
+      <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-4 md:py-5 z-10 relative">
         <Outlet />
       </main>
-
-      {/* Institutional Network Footer */}
-      <Footer />
 
       {/* Global Modals & Copilot */}
       <AuthModal />

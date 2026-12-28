@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
+import { Modal } from '../components/ui/Modal';
 import { Skeleton } from '../components/ui/Skeleton';
 import { KpiCard } from '../components/widgets/KpiCard';
 import { CarbonCard } from '../components/widgets/CarbonCard';
@@ -21,12 +21,13 @@ import {
   Download,
   Flame,
   Calendar,
-  Layers,
   ChevronDown,
   Activity,
   Check,
   TrendingUp,
   Cpu,
+  BarChart3,
+  Leaf,
 } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -36,6 +37,8 @@ export function Dashboard() {
 
   const [dateRange, setDateRange] = useState('30d'); // '7d' | '30d' | '90d'
   const [isRangeMenuOpen, setIsRangeMenuOpen] = useState(false);
+  const [isGraphModalOpen, setIsGraphModalOpen] = useState(false);
+  const [isCarbonModalOpen, setIsCarbonModalOpen] = useState(false);
   const [isCertModalOpen, setIsCertModalOpen] = useState(false);
   const [syncedTime, setSyncedTime] = useState(() => formatUtcTime());
   const [impact, setImpact] = useState(null);
@@ -89,26 +92,20 @@ export function Dashboard() {
   ];
 
   return (
-    <div className="space-y-8 md:space-y-10 animate-in fade-in duration-200">
-      {/* Breadcrumb + Live UTC Clock Sync Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-subtle pb-3">
-        <div className="flex items-center gap-2 font-mono text-[10px] text-tmuted tracking-[0.14em] uppercase">
-          <span className="text-tsecondary font-semibold">WORKSPACE</span>
-          <span>/</span>
-          <span>EXECUTIVE OVERVIEW</span>
-        </div>
-
-        <div className="font-mono text-[10px] text-tmuted flex items-center gap-1.5 self-start sm:self-auto">
+    <div className="space-y-5 md:space-y-6 animate-in fade-in duration-200">
+      {/* Live UTC Clock Sync Bar */}
+      <div className="flex items-center justify-end pb-1">
+        <div className="font-mono text-[10px] text-tmuted flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-sustainability animate-pulse" />
           <span className="tracking-[0.06em]">SYNCED {syncedTime}</span>
         </div>
       </div>
 
       {/* Page Header Hero: Editorial H1 (Cormorant Garamond) + Subtitle + Action Buttons */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">
-        <div className="space-y-2 max-w-2xl">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-1">
+        <div className="space-y-1.5 max-w-2xl">
           <span className="micro-label">NOVA THERMAL NETWORK · BASHOV REGION</span>
-          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
             Reclaim Every Megawatt.
           </h1>
           <p className="text-xs sm:text-sm text-tsecondary leading-relaxed">
@@ -258,25 +255,76 @@ export function Dashboard() {
         </div>
       )}
 
-      {/* Main Chart + Carbon Side Card (2/3 and 1/3) with scroll reveal */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 reveal-on-scroll">
-        <Card className="lg:col-span-2 hover:border-border-strong transition-all duration-200">
-          <ThermalAreaChart
-            activeRange={dateRange}
-            onRangeChange={(r) => setDateRange(r)}
-          />
-        </Card>
+      {/* Compact Action Strip for Recovery Curve Graph & Emission Offset Validation */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 px-4 rounded-card bg-card border border-border-subtle">
+        <div className="flex items-center gap-2">
+          <span className="micro-label">DETAILED ANALYTICS & VALIDATION</span>
+          <span className="hidden md:inline text-xs text-tmuted">
+            — Open thermodynamic curve or carbon offset breakdown
+          </span>
+        </div>
 
-        <div className="lg:col-span-1">
-          <CarbonCard onOpenCertificate={() => setIsCertModalOpen(true)} />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setIsGraphModalOpen(true)}
+            icon={BarChart3}
+            className="w-full sm:w-auto justify-center"
+          >
+            Recovery curve graph
+          </Button>
+
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setIsCarbonModalOpen(true)}
+            icon={Leaf}
+            className="w-full sm:w-auto justify-center"
+          >
+            Emission offset validation
+          </Button>
         </div>
       </div>
 
       {/* Bottom Row: Heat In Motion (Fluid Visualizer) + Pipeline Activity Table */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 reveal-on-scroll">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 reveal-on-scroll">
         <HeatInMotion />
         <PipelineTable />
       </div>
+
+      {/* Recovery Curve Graph Modal */}
+      <Modal
+        isOpen={isGraphModalOpen}
+        onClose={() => setIsGraphModalOpen(false)}
+        title="Thermodynamic Recovery Curve"
+        subtitle="Recaptured server coolant heat flow vs. verified off-taker hydronic demand"
+        size="xl"
+        ariaLabel="Thermodynamic Recovery Curve"
+      >
+        <ThermalAreaChart
+          activeRange={dateRange}
+          onRangeChange={(r) => setDateRange(r)}
+        />
+      </Modal>
+
+      {/* Emission Offset Validation Modal */}
+      <Modal
+        isOpen={isCarbonModalOpen}
+        onClose={() => setIsCarbonModalOpen(false)}
+        title="Emission Offset Validation"
+        subtitle="Lower carbon. Lasting value."
+        size="md"
+        ariaLabel="Emission Offset Validation"
+      >
+        <CarbonCard
+          inModal
+          onOpenCertificate={() => {
+            setIsCarbonModalOpen(false);
+            setIsCertModalOpen(true);
+          }}
+        />
+      </Modal>
 
       {/* EPA Carbon Certificate Modal */}
       <CarbonCertificateModal

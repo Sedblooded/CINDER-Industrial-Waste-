@@ -88,15 +88,6 @@ export function Jobs() {
 
   return (
     <div className="space-y-6 md:space-y-8 animate-in fade-in duration-150">
-      {/* Breadcrumb Header */}
-      <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-        <div className="flex items-center gap-2 font-mono text-[10px] text-tmuted tracking-widest uppercase">
-          <span className="text-tsecondary font-semibold">MARKETPLACE</span>
-          <span>/</span>
-          <span>GREEN INFRASTRUCTURE JOBS</span>
-        </div>
-      </div>
-
       {/* Hero Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">
         <div className="space-y-2 max-w-2xl">
@@ -316,47 +307,10 @@ export function Jobs() {
                         </div>
                       </div>
                     </div>
-
-                    {/* Rate & Terms Row */}
-                    <div className="flex items-baseline gap-3 text-xs font-mono pt-1">
-                      <span className="text-base font-bold text-emerald-500">
-                        ${contract.rateMin}–${contract.rateMax} /hr
-                      </span>
-                      <span className="text-tmuted">
-                        {contract.durationWeeks} weeks · {contract.hoursPerWeek} h/wk ({contract.contractType})
-                      </span>
-                    </div>
-
-                    {/* Skill Chips */}
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {contract.requiredSkills.map((skill, idx) => (
-                        <span
-                          key={idx}
-                          className="font-mono text-[10px] px-2 py-0.5 rounded bg-card-raised border border-border-subtle text-tsecondary"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Match statement line */}
-                    <div className="flex items-center gap-1.5 text-xs pt-1">
-                      {contract.matchPct >= 90 ? (
-                        <>
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                          <span className="text-emerald-500 font-medium">All required skills matched</span>
-                        </>
-                      ) : (
-                        <>
-                          <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                          <span className="text-amber-500 font-medium">{contract.skillNotice}</span>
-                        </>
-                      )}
-                    </div>
                   </div>
 
                   {/* Card Bottom CTA */}
-                  <div className="pt-4 mt-4 border-t border-border-subtle flex items-center justify-between">
+                  <div className="pt-3 mt-3 border-t border-border-subtle flex items-center justify-between">
                     <span className="font-mono text-[10px] text-tmuted">
                       {contract.category}
                     </span>

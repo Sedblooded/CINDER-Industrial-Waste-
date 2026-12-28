@@ -102,15 +102,6 @@ export function Matchmaker() {
 
   return (
     <div className="space-y-6 md:space-y-8 animate-in fade-in duration-150">
-      {/* Breadcrumb Header */}
-      <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-        <div className="flex items-center gap-2 font-mono text-[10px] text-tmuted tracking-widest uppercase">
-          <span className="text-tsecondary font-semibold">MARKETPLACE</span>
-          <span>/</span>
-          <span>THERMAL MATCHMAKER</span>
-        </div>
-      </div>
-
       {/* Hero Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">
         <div className="space-y-2 max-w-2xl">
@@ -319,7 +310,7 @@ export function Matchmaker() {
             </div>
           </div>
 
-          {/* Model Disclaimer Bar */}
+          {/* Model Disclaimer Bar (commented out; restore if needed later)
           <div className="flex items-center justify-between p-3 rounded-card bg-card-raised border border-border-subtle text-xs text-tmuted">
             <p className="text-[11px] leading-relaxed">
               Ranked on temperature fit, usable capacity, pipe loss and demand continuity — not a commercial guarantee.
@@ -328,6 +319,7 @@ export function Matchmaker() {
               MODEL v2.4
             </span>
           </div>
+          */}
 
           {/* Skeleton loading simulation */}
           {(isLoading || isRefreshing) ? (
