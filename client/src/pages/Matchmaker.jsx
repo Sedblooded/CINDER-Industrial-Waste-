@@ -32,6 +32,7 @@ import {
   Factory,
   GraduationCap,
   ChevronRight,
+  ChevronDown,
   MapPin,
   Compass,
 } from 'lucide-react';
@@ -39,7 +40,8 @@ import clsx from 'clsx';
 
 export function Matchmaker() {
   const { sites } = useWorkspace();
-  const { requireAuth } = useAuth();
+  const { user, requireAuth } = useAuth();
+  const isOperator = user?.role === 'operator';
   const {
     selectedSiteId,
     setSelectedSiteId,
@@ -104,14 +106,16 @@ export function Matchmaker() {
     <div className="space-y-6 md:space-y-8 animate-in fade-in duration-150">
       {/* Hero Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">
-        <div className="space-y-2 max-w-2xl">
+        <div className="group space-y-2 max-w-2xl cursor-default" tabIndex={0}>
           <span className="micro-label">THERMODYNAMIC MATCHING ENGINE · CINDER AI</span>
-          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
             Your heat has a next destination.
           </h1>
-          <p className="text-xs sm:text-sm text-tsecondary leading-relaxed">
-            Algorithmic dispatch matching liquid-cooled server effluent to industrial & municipal district hydronic loops with real-time pipe loss calibration.
-          </p>
+          <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] transition-[grid-template-rows] duration-300 ease-out delay-1000 group-hover:delay-0 group-focus-within:delay-0">
+            <p className="overflow-hidden text-xs sm:text-sm text-tsecondary leading-relaxed opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 ease-out delay-1000 group-hover:delay-0 group-focus-within:delay-0">
+              Algorithmic dispatch matching liquid-cooled server effluent to industrial & municipal district hydronic loops with real-time pipe loss calibration.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
@@ -135,19 +139,21 @@ export function Matchmaker() {
             Save search
           </Button>
 
-          <Button
-            variant="primary"
-            size="md"
-            onClick={() => {
-              if (!requireAuth(['operator'])) return;
-              setEditingExchange(null);
-              setIsExchangeModalOpen(true);
-            }}
-            icon={PlusCircle}
-            className="w-full sm:w-auto justify-center"
-          >
-            Add exchange
-          </Button>
+          {isOperator && (
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => {
+                if (!requireAuth(['operator'])) return;
+                setEditingExchange(null);
+                setIsExchangeModalOpen(true);
+              }}
+              icon={PlusCircle}
+              className="w-full sm:w-auto justify-center"
+            >
+              Add exchange
+            </Button>
+          )}
         </div>
       </div>
 
@@ -391,8 +397,8 @@ export function Matchmaker() {
                       </div>
                     </div>
 
-                    {/* Metrics Strip on Ashy White Surface */}
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3 rounded-[3px] bg-ash-surface border border-stone-hairline mt-4 text-xs font-mono shadow-soft">
+                    {/* Metrics Strip */}
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3 rounded-[3px] bg-card-raised border border-border-subtle mt-4 text-xs font-mono shadow-soft">
                       <div>
                         <span className="micro-label">DISTANCE</span>
                         <div className="font-semibold text-tprimary mt-0.5 tabular-nums">

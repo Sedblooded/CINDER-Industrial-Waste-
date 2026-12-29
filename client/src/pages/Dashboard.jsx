@@ -93,24 +93,18 @@ export function Dashboard() {
 
   return (
     <div className="space-y-5 md:space-y-6 animate-in fade-in duration-200">
-      {/* Live UTC Clock Sync Bar */}
-      <div className="flex items-center justify-end pb-1">
-        <div className="font-mono text-[10px] text-tmuted flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-sustainability animate-pulse" />
-          <span className="tracking-[0.06em]">SYNCED {syncedTime}</span>
-        </div>
-      </div>
-
-      {/* Page Header Hero: Editorial H1 (Cormorant Garamond) + Subtitle + Action Buttons */}
+      {/* Page Header Hero: Editorial H1 (Cormorant Garamond) + Hover-Reveal Description + Action Buttons */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-1">
-        <div className="space-y-1.5 max-w-2xl">
+        <div className="group space-y-1.5 max-w-2xl cursor-default" tabIndex={0}>
           <span className="micro-label">NOVA THERMAL NETWORK · BASHOV REGION</span>
           <h1 className="font-editorial text-3xl sm:text-4xl font-normal text-tprimary tracking-[-0.01em] leading-[1.12]">
             Reclaim Every Megawatt.
           </h1>
-          <p className="text-xs sm:text-sm text-tsecondary leading-relaxed">
-            From hyperscale compute to regional district heating — connecting thermal energy, circular AI hardware, and verified green infrastructure technicians.
-          </p>
+          <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] transition-[grid-template-rows] duration-300 ease-out delay-1000 group-hover:delay-0 group-focus-within:delay-0">
+            <p className="overflow-hidden text-xs sm:text-sm text-tsecondary leading-relaxed opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 ease-out delay-1000 group-hover:delay-0 group-focus-within:delay-0">
+              From hyperscale compute to regional district heating — connecting thermal energy, circular AI hardware, and verified green infrastructure technicians.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">

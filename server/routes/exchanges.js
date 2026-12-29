@@ -40,9 +40,9 @@ const exchangeUpdateRules = [
 
 router.get('/', listExchanges);
 router.get('/:id', getExchange);
-router.post('/', protect, authorize('operator', 'buyer'), exchangeCreateRules, createExchange);
+router.post('/', protect, authorize('operator'), exchangeCreateRules, createExchange);
 router.put('/:id', protect, authorize('operator'), exchangeUpdateRules, updateExchange);
 router.delete('/:id', protect, authorize('operator'), deleteExchange);
-router.post('/:id/intro', protect, authorize('operator', 'buyer'), requestExchangeIntro);
+router.post('/:id/intro', protect, authorize('buyer'), requestExchangeIntro);
 
 export default router;
