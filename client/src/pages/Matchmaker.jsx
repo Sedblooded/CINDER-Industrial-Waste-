@@ -8,6 +8,7 @@ import { Checkbox } from '../components/ui/Checkbox';
 import { Badge } from '../components/ui/Badge';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Skeleton } from '../components/ui/Skeleton';
+import { Modal } from '../components/ui/Modal';
 import { LossGauge } from '../components/charts/LossGauge';
 import { RationaleModal } from '../components/modals/RationaleModal';
 import { HowMatchingWorksModal } from '../components/modals/HowMatchingWorksModal';
@@ -17,6 +18,8 @@ import { PostContractModal } from '../components/modals/PostContractModal';
 import { useMatch } from '../context/MatchContext';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { getConnectionRequests, reviewConnectionRequest } from '../services/facilityService';
 import {
   HelpCircle,
   BookmarkPlus,
@@ -35,13 +38,18 @@ import {
   ChevronDown,
   MapPin,
   Compass,
+  GitPullRequest,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import clsx from 'clsx';
 
 export function Matchmaker() {
   const { sites } = useWorkspace();
   const { user, requireAuth } = useAuth();
+  const { addToast } = useToast();
   const isOperator = user?.role === 'operator';
+  const isBuyer = user?.role === 'buyer';
   const {
     selectedSiteId,
     setSelectedSiteId,
@@ -78,6 +86,39 @@ export function Matchmaker() {
   const [isExchangeModalOpen, setIsExchangeModalOpen] = useState(false);
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
   const [isRouteModalOpen, setIsRouteModalOpen] = useState(false);
+  const [isRequestsModalOpen, setIsRequestsModalOpen] = useState(false);
+  const [connectionRequests, setConnectionRequests] = useState([]);
+  const [isLoadingRequests, setIsLoadingRequests] = useState(false);
+
+  const openRequestsModal = async () => {
+    setIsRequestsModalOpen(true);
+    setIsLoadingRequests(true);
+    try {
+      const res = await getConnectionRequests();
+      setConnectionRequests(res.requests || []);
+    } catch (err) {
+      addToast(err.message || 'Could not load heat connection requests', 'error');
+    } finally {
+      setIsLoadingRequests(false);
+    }
+  };
+
+  const handleReviewRequest = async (reqId, status) => {
+    try {
+      const res = await reviewConnectionRequest(reqId, status);
+      if (res.request) {
+        setConnectionRequests((prev) =>
+          prev.map((r) => (r._id === reqId ? res.request : r))
+        );
+        addToast(
+          `Heat connection request ${status === 'approved' ? 'approved' : 'declined'}`,
+          status === 'approved' ? 'success' : 'info'
+        );
+      }
+    } catch (err) {
+      addToast(err.message || 'Could not update request status', 'error');
+    }
+  };
 
   // Pagination for facility cards (3 per view)
   const [visibleCount, setVisibleCount] = useState(3);
@@ -138,6 +179,18 @@ export function Matchmaker() {
           >
             Save search
           </Button>
+
+          {(isOperator || isBuyer) && (
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={openRequestsModal}
+              icon={GitPullRequest}
+              className="w-full sm:w-auto justify-center"
+            >
+              {isOperator ? 'Heat requests' : 'My requests'}
+            </Button>
+          )}
 
           {isOperator && (
             <Button
@@ -566,6 +619,99 @@ export function Matchmaker() {
         isOpen={isRouteModalOpen}
         onClose={() => setIsRouteModalOpen(false)}
       />
+
+      {/* Heat Connection Requests Modal (Operator Review / Buyer Status) */}
+      <Modal
+        isOpen={isRequestsModalOpen}
+        onClose={() => setIsRequestsModalOpen(false)}
+        title={isOperator ? 'Incoming Heat Connection Requests' : 'My Heat Connection Requests'}
+        subtitle={
+          isOperator
+            ? 'Approve or decline industrial buyer requests for thermal interconnection'
+            : 'Track approval status of your submitted heat connection requests'
+        }
+        size="lg"
+        ariaLabel="Heat Connection Requests Modal"
+      >
+        <div className="space-y-3 text-xs max-h-[65vh] overflow-y-auto pr-1">
+          {isLoadingRequests ? (
+            <div className="space-y-2">
+              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-20 w-full" />
+            </div>
+          ) : connectionRequests.length === 0 ? (
+            <div className="text-center py-8 text-tmuted">
+              {isOperator
+                ? 'No heat connection requests submitted yet.'
+                : 'You have not requested any heat connections yet.'}
+            </div>
+          ) : (
+            connectionRequests.map((req) => (
+              <div
+                key={req._id}
+                className="p-3.5 rounded-card bg-card-raised border border-border-subtle space-y-2"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="font-semibold text-tprimary text-sm">
+                      {req.exchangeName || req.exchange?.name || 'Thermal Facility'}
+                    </div>
+                    <div className="text-[11px] text-tsecondary">
+                      {req.requesterName} ({req.requesterEmail})
+                      {req.exchange?.city ? ` · ${req.exchange.city}` : ''}
+                    </div>
+                  </div>
+                  <Badge
+                    variant={
+                      req.status === 'approved'
+                        ? 'success'
+                        : req.status === 'declined'
+                        ? 'urgent'
+                        : 'thermal'
+                    }
+                    size="xs"
+                  >
+                    {req.status}
+                  </Badge>
+                </div>
+
+                {req.exchange && (
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-tmuted">
+                    <span>{req.exchange.heatDemandMW} MW</span>
+                    <span>·</span>
+                    <span>{req.exchange.inletC}°C inlet</span>
+                    <span>·</span>
+                    <span>${req.exchange.offtakeRatePerMWh}/MWh</span>
+                  </div>
+                )}
+
+                {isOperator && (
+                  <div className="flex items-center justify-end gap-2 pt-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={req.status === 'declined'}
+                      onClick={() => handleReviewRequest(req._id, 'declined')}
+                      icon={XCircle}
+                    >
+                      Decline
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      disabled={req.status === 'approved'}
+                      onClick={() => handleReviewRequest(req._id, 'approved')}
+                      icon={CheckCircle2}
+                    >
+                      Approve
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }
